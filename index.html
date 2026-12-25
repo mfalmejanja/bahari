@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Rotaract Club of Bahari Mombasa, District 9216. Anchored in Service — Young leaders serving the Mombasa community since 1985." />
+  <title>Rotaract Club of Bahari Mombasa · District 9216</title>
+
+  <!-- Dynamic favicon synced with official logo asset -->
+  <link id="dynamic-favicon" rel="icon" type="image/jpeg" href="assets/logo.jpg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            porcelain: '#fbfbfd',
+            surface: '#f5f5f7',
+            ink: '#1d1d1f',
+            navy: '#0e2454',
+            crimson: '#b80d4e',
+            muted: '#6e6e73',
+            turquoise: {
+              DEFAULT: '#00a8b5',
+              50: '#eefbfb',
+              100: '#d4f4f6',
+              600: '#007c89',
+              700: '#005b66',
+            },
+            cranberry: {
+              DEFAULT: '#d41367',
+              50: '#fdebf1',
+              600: '#b80d4e',
+            }
+          },
+          boxShadow: {
+            apple: '0 4px 24px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02)',
+            'apple-hover': '0 14px 36px rgba(0, 168, 181, 0.12), 0 2px 8px rgba(0, 0, 0, 0.03)',
+            glass: '0 18px 40px rgba(0, 91, 102, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- D3.js & TopoJSON for Kenya map on Home -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+
+  <!-- Leaflet.js for Goan Institute Mombasa map on Find Us -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      background-color: #fbfbfd;
+      color: #1d1d1f;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .glass-nav {
+      background: rgba(251, 251, 253, 0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .apple-card {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.035), 0 1px 2px rgba(0, 0, 0, 0.02);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+    }
+
+    .apple-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 36px rgba(0, 168, 181, 0.12), 0 2px 8px rgba(0, 0, 0, 0.03);
+      border-color: rgba(0, 168, 181, 0.32);
+    }
+
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .page-view.active {
+      display: block;
+      animation: pageReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .page-section:not(.active) {
+      display: none;
+    }
+
+    .page-section.active {
+      display: block;
+      animation: pageReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .nav-pill.is-active {
+      background-color: #ffffff;
+      color: #0e2454;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .mobile-pill.is-active {
+      background-color: #eefbfb;
+      color: #007c89;
+      font-weight: 600;
+    }
+
+    @keyframes pinPulse {
+      0% { transform: scale(0.7); opacity: 0.85; }
+      75% { transform: scale(2.3); opacity: 0; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    .pin-pulse-ring {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pinPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-slow {
+      animation: gentleFloat 6s ease-in-out infinite;
+    }
+
+    /* Slide-up reveal animations for Home showcase, stats & cards */
+    @keyframes slideUpReveal {
+      from {
+        opacity: 0;
+        transform: translateY(48px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .slide-up-reveal {
+      opacity: 0;
+      transform: translateY(48px);
+    }
+
+    #page-home.active .slide-up-reveal {
+      animation: slideUpReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .stagger-1 { animation-delay: 0.08s; }
+    .stagger-2 { animation-delay: 0.16s; }
+    .stagger-3 { animation-delay: 0.24s; }
+    .stagger-4 { animation-delay: 0.32s; }
+
+    /* Smooth crossfade + slide-up hero showcase switcher */
+    .showcase-slide {
+      opacity: 0;
+      transform: translateY(28px) scale(1.03);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .showcase-slide.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .project-photo-img {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .apple-card:hover .project-photo-img {
+      transform: scale(1.05);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #toast {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    #toast.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+
+    #goan-leaflet-map {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      border-radius: 1.5rem;
+      z-index: 1;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col selection:bg-turquoise-100 selection:text-turquoise-700">
+
+  <!-- Sticky Frosted Glass Header -->
+  <header class="glass-nav sticky top-0 z-50 w-full">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand with Official Circular Logo -->
+      <a href="#home" data-route="home" class="nav-link flex items-center gap-3 group shrink-0">
+        <span class="club-logo-slot w-10 h-10 rounded-full overflow-hidden ring-1 ring-navy/15 bg-white shadow-sm group-hover:scale-105 transition-transform shrink-0 flex items-center justify-center"></span>
+        <div class="leading-tight">
+          <div class="text-[14px] sm:text-[15px] font-semibold tracking-tight text-ink">Rotaract Bahari Mombasa</div>
+          <div class="text-[11px] font-medium text-muted">District 9216 · Est. 1985</div>
+        </div>
+      </a>
+
+      <!-- Desktop 7-Page Navigation -->
+      <nav class="hidden lg:flex items-center gap-1 bg-black/[0.035] p-1 rounded-full border border-black/[0.04]" aria-label="Primary Navigation">
+        <a href="#home" data-route="home" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Home</a>
+        <a href="#story" data-route="story" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Our Story</a>
+        <a href="#focus" data-route="focus" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Areas of Focus</a>
+        <a href="#impact" data-route="impact" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Our Impact</a>
+        <a href="#board" data-route="board" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Our Board</a>
+        <a href="#calendar" data-route="calendar" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Calendar</a>
+        <a href="#find-us" data-route="find-us" class="nav-link nav-pill px-3 py-1.5 rounded-full text-[12.5px] font-medium text-muted hover:text-ink transition-all">Find Us</a>
+      </nav>
+
+      <!-- CTA + Mobile Menu Toggle -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="#find-us" data-route="find-us" class="nav-link hidden sm:inline-flex items-center justify-center px-4 py-2 rounded-full bg-cranberry text-white text-[12.5px] font-semibold hover:bg-cranberry-600 transition-colors shadow-sm">
+          Join a Meeting
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu" class="lg:hidden w-10 h-10 rounded-full flex items-center justify-center bg-black/[0.04] hover:bg-black/[0.08] text-ink transition-colors">
+          <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div id="mobile-drawer" class="hidden lg:hidden border-t border-black/[0.06] bg-white/95 backdrop-blur-xl px-4 py-4 shadow-lg">
+      <div class="flex flex-col gap-1">
+        <a href="#home" data-route="home" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Home</a>
+        <a href="#story" data-route="story" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Our Story</a>
+        <a href="#focus" data-route="focus" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Areas of Focus</a>
+        <a href="#impact" data-route="impact" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Our Impact</a>
+        <a href="#board" data-route="board" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Our Board</a>
+        <a href="#calendar" data-route="calendar" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Calendar</a>
+        <a href="#find-us" data-route="find-us" class="nav-link mobile-pill px-4 py-3 rounded-2xl text-[15px] font-medium text-ink hover:bg-surface">Find Us</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1">
+
+    <!-- 1. HOME PAGE -->
+    <section id="page-home" class="page-view page-section active">
+      <div class="relative overflow-hidden bg-gradient-to-b from-white via-porcelain to-surface/70 border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/95 border border-navy/15 text-navy text-[12px] font-semibold shadow-sm">
+                <span class="club-logo-slot w-5 h-5 rounded-full overflow-hidden shrink-0 flex items-center justify-center"></span>
+                <span>Sponsored by Rotary Club of Bahari Mombasa · District 9216</span>
+              </div>
+
+              <h1 class="text-4xl sm:text-5xl lg:text-[60px] font-bold tracking-[-0.035em] leading-[1.06] text-ink">
+                Young leaders shaping <span class="text-transparent bg-clip-text bg-gradient-to-r from-navy via-cranberry to-turquoise">Mombasa’s tomorrow.</span>
+              </h1>
+
+              <p class="text-[17px] sm:text-[19px] leading-relaxed text-muted max-w-xl">
+                Chartered in 1985, our 26 active members meet every 1st and 3rd Saturday at 6:00 PM EAT at the Goan Institute—turning genuine fellowship into lasting coastal impact.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <a href="#impact" data-route="impact" class="nav-link inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-turquoise text-white text-[15px] font-semibold hover:bg-turquoise-600 transition-all shadow-sm">
+                  Explore our impact ↗
+                </a>
+                <a href="#calendar" data-route="calendar" class="nav-link inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-ink border border-black/[0.1] text-[15px] font-medium hover:border-turquoise/40 transition-all">
+                  Upcoming meetings
+                </a>
+              </div>
+            </div>
+
+            <!-- Accurate Kenya Map Card -->
+            <div class="lg:col-span-6 relative flex items-center justify-center">
+              <div class="relative w-full max-w-[490px] aspect-[1/1.05] rounded-[36px] bg-gradient-to-br from-white via-[#f2f9fa] to-[#e4f2f4] border border-turquoise/20 shadow-glass p-5 sm:p-7 overflow-hidden">
+                <div class="relative z-10 flex items-center justify-between gap-2">
+                  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-black/[0.06] shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-cranberry animate-pulse"></span>
+                    <span class="text-[11px] font-semibold tracking-wider uppercase text-ink/80">Anchored in Service</span>
+                  </div>
+                  <span class="text-[11px] font-medium text-muted">4.0435° S, 39.6682° E</span>
+                </div>
+
+                <div class="relative z-10 w-full h-[calc(100%-64px)] mt-2 flex items-center justify-center">
+                  <svg id="kenya-d3-map" class="w-full h-full overflow-visible" viewBox="0 0 460 460" role="img" aria-label="Map of Kenya highlighting Mombasa"></svg>
+                </div>
+
+                <div class="float-slow absolute bottom-4 left-4 right-4 sm:right-auto sm:w-[295px] z-20 rounded-2xl bg-white/95 backdrop-blur-xl border border-white shadow-apple p-3.5 flex items-center gap-3">
+                  <span class="club-logo-slot w-11 h-11 rounded-full overflow-hidden ring-1 ring-navy/15 shrink-0 flex items-center justify-center"></span>
+                  <div class="min-w-0">
+                    <div class="text-[14px] font-semibold text-ink truncate">Goan Institute, Mombasa</div>
+                    <div class="text-[11.5px] text-muted truncate">1st &amp; 3rd Saturdays · 6:00 PM EAT</div>
+                    <div class="text-[10.5px] font-semibold text-cranberry">26 Active Members · Est. 1985</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide-Up Hero Showcase -->
+          <div class="mt-14 slide-up-reveal stagger-1">
+            <div class="relative h-64 sm:h-80 lg:h-[380px] rounded-[36px] overflow-hidden border border-black/[0.08] shadow-glass bg-navy">
+              <div id="hero-showcase-slides" class="relative w-full h-full"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/25 to-transparent pointer-events-none"></div>
+
+              <div class="absolute bottom-5 left-5 right-5 sm:bottom-7 sm:left-8 sm:right-8 z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 text-white">
+                <div class="max-w-xl">
+                  <div id="hero-showcase-eyebrow" class="text-[11px] font-semibold uppercase tracking-[0.18em] text-turquoise-100">Mombasa Coastal Fellowship</div>
+                  <h2 id="hero-showcase-caption" class="text-xl sm:text-3xl font-bold tracking-tight mt-1 leading-tight">1st &amp; 3rd Saturdays at the Goan Institute</h2>
+                  <p id="hero-showcase-sub" class="text-xs sm:text-sm text-white/80 mt-1.5">26 active members turning coastal warmth and friendship into lasting community action.</p>
+                </div>
+
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <button id="showcase-prev" type="button" aria-label="Previous slide" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-colors">‹</button>
+                  <div id="hero-showcase-dots" class="flex items-center gap-1.5"></div>
+                  <button id="showcase-next" type="button" aria-label="Next slide" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 backdrop-blur-md border border-white/20 flex items-center justify-center text-white transition-colors">›</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="mt-10 lg:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="apple-card rounded-3xl p-6 slide-up-reveal stagger-1">
+              <div class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">1985</div>
+              <div class="text-[13px] font-medium text-muted mt-1.5">Chartered year</div>
+            </div>
+            <div class="apple-card rounded-3xl p-6 slide-up-reveal stagger-2">
+              <div class="text-3xl sm:text-4xl font-bold tracking-tight text-turquoise-600">26</div>
+              <div class="text-[13px] font-medium text-muted mt-1.5">Active members</div>
+            </div>
+            <div class="apple-card rounded-3xl p-6 slide-up-reveal stagger-3">
+              <div class="text-3xl sm:text-4xl font-bold tracking-tight text-cranberry">11</div>
+              <div class="text-[13px] font-medium text-muted mt-1.5">Board officials</div>
+            </div>
+            <div class="apple-card rounded-3xl p-6 slide-up-reveal stagger-4">
+              <div class="text-2xl sm:text-[28px] font-bold tracking-tight text-ink leading-tight mt-1">1st &amp; 3rd</div>
+              <div class="text-[13px] font-medium text-muted mt-1.5">Saturdays · 6:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Page Navigation Cards -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <a href="#story" data-route="story" class="nav-link apple-card rounded-[28px] p-7 block slide-up-reveal stagger-1">
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-cranberry">Page 2</span>
+            <h2 class="text-xl font-semibold text-ink mt-2">Our Story</h2>
+            <p class="text-[14.5px] text-muted mt-2">Four decades of coastal fellowship sponsored by Rotary Club of Bahari Mombasa.</p>
+          </a>
+          <a href="#focus" data-route="focus" class="nav-link apple-card rounded-[28px] p-7 block slide-up-reveal stagger-2">
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-turquoise-600">Page 3</span>
+            <h2 class="text-xl font-semibold text-ink mt-2">Areas of Focus</h2>
+            <p class="text-[14.5px] text-muted mt-2">All seven Rotary pillars connecting straight to our active and completed projects.</p>
+          </a>
+          <a href="#board" data-route="board" class="nav-link apple-card rounded-[28px] p-7 block slide-up-reveal stagger-3">
+            <span class="text-[11px] font-semibold uppercase tracking-widest text-navy">Page 5</span>
+            <h2 class="text-xl font-semibold text-ink mt-2">Our Board</h2>
+            <p class="text-[14.5px] text-muted mt-2">Meet all 11 club officials leading fellowship, governance, and service.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. OUR STORY PAGE -->
+    <section id="page-story" class="page-view page-section hidden">
+      <div class="bg-white border-b border-black/[0.04]">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-16 text-center">
+          <div class="mx-auto mb-6 w-28 h-28 rounded-full overflow-hidden ring-4 ring-navy/10 bg-white shadow-apple flex items-center justify-center">
+            <span class="club-logo-slot w-full h-full flex items-center justify-center"></span>
+          </div>
+          <span class="text-[12px] font-semibold uppercase tracking-[0.16em] text-cranberry">Our Story</span>
+          <h1 class="mt-3 text-4xl sm:text-6xl font-bold tracking-[-0.04em] text-ink">
+            Anchored in Service <span class="text-turquoise-600">since 1985.</span>
+          </h1>
+          <p class="mt-5 text-[18px] text-muted leading-relaxed">
+            Chartered by the Rotary Club of Bahari Mombasa in District 9216, our 26 active members unite service, mentorship, and genuine coastal friendship.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+        <div class="apple-card rounded-[32px] p-8 sm:p-10 grid md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <h2 class="text-2xl font-bold text-ink">A legacy built in Mombasa</h2>
+            <p class="text-[15.5px] text-muted leading-relaxed">
+              From Nyali beaches to Kisauni classrooms and Likoni clinics, we show up consistently every 1st and 3rd Saturday at 6:00 PM EAT at the Goan Institute.
+            </p>
+          </div>
+          <div class="rounded-2xl bg-turquoise-50 border border-turquoise/20 p-6">
+            <div class="text-xs font-semibold uppercase tracking-wider text-turquoise-700">Parent Club Sponsor</div>
+            <div class="text-lg font-bold text-navy mt-1">Rotary Club of Bahari Mombasa</div>
+            <div class="text-sm text-muted mt-1">Chartered 1985 · 26 Active Members · District 9216</div>
+          </div>
+        </div>
+
+        <div class="relative border-l-2 border-turquoise/30 ml-3 pl-8 space-y-8">
+          <div>
+            <div class="text-xs font-bold text-cranberry uppercase tracking-wider">1985</div>
+            <h3 class="text-lg font-semibold text-ink">Chartered on the Kenyan Coast</h3>
+            <p class="text-sm text-muted mt-1">Established with the mentorship of the Rotary Club of Bahari Mombasa.</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-turquoise-600 uppercase tracking-wider">2000s – 2020s</div>
+            <h3 class="text-lg font-semibold text-ink">Expanding Community Partnerships</h3>
+            <p class="text-sm text-muted mt-1">Sustaining health, education, maternal care, and ocean conservation drives across Mombasa County.</p>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-navy uppercase tracking-wider">Today</div>
+            <h3 class="text-lg font-semibold text-ink">26 Active Members, 11 Board Roles</h3>
+            <p class="text-sm text-muted mt-1">Human-first fellowship at the Goan Institute every 1st and 3rd Saturday at 6:00 PM EAT.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. AREAS OF FOCUS PAGE -->
+    <section id="page-focus" class="page-view page-section hidden">
+      <div class="bg-white border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+          <span class="text-[12px] font-semibold uppercase tracking-[0.14em] text-turquoise-600">Areas of Focus</span>
+          <h1 class="mt-2 text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-ink">Seven pillars of coastal service.</h1>
+          <p class="mt-4 text-[17px] text-muted max-w-2xl">
+            Select any Rotary Area of Focus below to jump directly to our active and completed projects in that pillar.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div id="focus-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 4. OUR IMPACT PAGE -->
+    <section id="page-impact" class="page-view page-section hidden">
+      <div class="bg-gradient-to-b from-white to-surface/60 border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <span class="text-[12px] font-semibold uppercase tracking-[0.14em] text-cranberry">Our Impact</span>
+              <h1 class="mt-2 text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-ink">Active &amp; completed projects.</h1>
+              <p class="mt-3 text-[17px] text-muted max-w-2xl">
+                Grouped by the seven Rotary Areas of Focus. Click any project card to view full details.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-3 shrink-0">
+              <div class="apple-card rounded-2xl px-4 py-3 text-center">
+                <div class="text-2xl font-bold text-ink">7</div>
+                <div class="text-[11px] text-muted">Areas</div>
+              </div>
+              <div class="apple-card rounded-2xl px-4 py-3 text-center">
+                <div id="active-project-count" class="text-2xl font-bold text-cranberry">0</div>
+                <div class="text-[11px] text-muted">Active</div>
+              </div>
+              <div class="apple-card rounded-2xl px-4 py-3 text-center">
+                <div id="completed-project-count" class="text-2xl font-bold text-turquoise-600">0</div>
+                <div class="text-[11px] text-muted">Completed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="space-y-4 mb-8">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2">Area of Focus</div>
+            <div id="area-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2">Status</div>
+            <div id="status-filters" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div id="projects-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 5. OUR BOARD PAGE -->
+    <section id="page-board" class="page-view page-section hidden">
+      <div class="bg-white border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <span class="text-[12px] font-semibold uppercase tracking-[0.14em] text-turquoise-600">Our Board</span>
+            <h1 class="mt-2 text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-ink">11 officials. 26 active members.</h1>
+            <p class="mt-3 text-[17px] text-muted max-w-2xl">
+              Circular portraits for all 11 club officials. Click any card to view their portfolio note, send an email, or upload a custom portrait saved locally in your browser.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button id="reset-board-photos-btn" type="button" class="px-4 py-2.5 rounded-full bg-surface hover:bg-black/[0.07] text-xs font-semibold text-ink border border-black/[0.08] transition-colors">
+              Reset Custom Photos
+            </button>
+            <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-surface border border-black/[0.06]">
+              <span class="club-logo-slot w-11 h-11 rounded-full overflow-hidden ring-1 ring-navy/15 bg-white flex items-center justify-center"></span>
+              <div class="leading-tight">
+                <div class="text-xs font-semibold text-ink">Bahari Leadership</div>
+                <div class="text-[11px] text-muted">District 9216</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div id="board-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- 6. CALENDAR PAGE -->
+    <section id="page-calendar" class="page-view page-section hidden">
+      <div class="bg-white border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+          <span class="text-[12px] font-semibold uppercase tracking-[0.14em] text-cranberry">Calendar</span>
+          <h1 class="mt-2 text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-ink">1st &amp; 3rd Saturdays at 6:00 PM EAT.</h1>
+          <p class="mt-3 text-[17px] text-muted">
+            Regular fellowship and club assemblies take place at the Goan Institute, Mombasa.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 apple-card rounded-[32px] p-6 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 id="cal-month-label" class="text-2xl font-bold text-ink">Month Year</h2>
+              <p class="text-xs text-muted mt-0.5">Goan Institute Mombasa · 6:00 PM EAT</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="cal-today" type="button" class="px-3.5 py-2 rounded-full bg-turquoise-50 text-turquoise-700 text-xs font-semibold hover:bg-turquoise-100 transition-colors">Today</button>
+              <button id="cal-prev" type="button" aria-label="Previous month" class="w-10 h-10 rounded-full bg-surface hover:bg-black/[0.07] flex items-center justify-center text-ink">‹</button>
+              <button id="cal-next" type="button" aria-label="Next month" class="w-10 h-10 rounded-full bg-surface hover:bg-black/[0.07] flex items-center justify-center text-ink">›</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-xs font-medium text-muted mb-5">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-turquoise"></span> 1st &amp; 3rd Saturday Meeting</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cranberry"></span> Special Service / Event</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-muted mb-2">
+            <div class="py-2">Sun</div><div class="py-2">Mon</div><div class="py-2">Tue</div>
+            <div class="py-2">Wed</div><div class="py-2">Thu</div><div class="py-2">Fri</div>
+            <div class="py-2 text-turquoise-600">Sat</div>
+          </div>
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <div class="lg:col-span-4 apple-card rounded-[32px] p-6 sm:p-7 flex flex-col justify-between min-h-[340px]">
+          <div id="cal-event-detail"></div>
+          <a id="cal-rsvp-link" href="mailto:baharimombasarotaract@gmail.com?subject=RSVP%20-%20Rotaract%20Club%20of%20Bahari%20Mombasa" class="mt-6 w-full py-3.5 rounded-full bg-cranberry hover:bg-cranberry-600 text-white text-sm font-semibold text-center transition-colors">
+            RSVP via Email
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FIND US PAGE -->
+    <section id="page-find-us" class="page-view page-section hidden">
+      <div class="bg-white border-b border-black/[0.04]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12">
+          <span class="text-[12px] font-semibold uppercase tracking-[0.14em] text-turquoise-600">Find Us</span>
+          <h1 class="mt-2 text-4xl sm:text-5xl font-bold tracking-[-0.035em] text-ink">Goan Institute, Mombasa.</h1>
+          <p class="mt-3 text-[17px] text-muted">
+            Visitors and Rotaractors from any district are warmly welcome every 1st and 3rd Saturday at 6:00 PM EAT.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid lg:grid-cols-12 gap-8 items-stretch">
+        <div class="lg:col-span-5 apple-card rounded-[32px] p-7 sm:p-8 flex flex-col justify-between space-y-6">
+          <div class="space-y-5">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">Meeting Venue</div>
+              <div class="text-lg font-bold text-ink mt-1">Goan Institute Mombasa</div>
+              <div class="text-sm text-muted">Mombasa Island · 1st &amp; 3rd Saturdays · 6:00 PM EAT</div>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">Club Emails (Click to Copy)</div>
+              <button type="button" data-copy-email="baharimombasarotaract@gmail.com" class="copy-email-btn w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface hover:bg-turquoise-50 border border-black/[0.06] text-left transition-colors">
+                <span class="text-sm font-medium text-ink truncate">baharimombasarotaract@gmail.com</span>
+                <span class="text-xs font-semibold text-turquoise-700 shrink-0">Copy</span>
+              </button>
+              <button type="button" data-copy-email="racbaharimombasakenya@rotaractdistrict9216.org" class="copy-email-btn w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-surface hover:bg-turquoise-50 border border-black/[0.06] text-left transition-colors">
+                <span class="text-sm font-medium text-ink truncate">racbaharimombasakenya@rotaractdistrict9216.org</span>
+                <span class="text-xs font-semibold text-turquoise-700 shrink-0">Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3">
+            <button id="recenter-map-btn" type="button" class="px-5 py-2.5 rounded-full bg-turquoise text-white text-sm font-semibold hover:bg-turquoise-600 transition-colors">
+              Re-center Map
+            </button>
+            <a href="https://www.google.com/maps/search/?api=1&query=Goan+Institute+Mombasa" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-full bg-surface text-ink text-sm font-semibold hover:bg-black/[0.07] transition-colors">
+              Open Google Maps ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 apple-card rounded-[32px] p-3 relative overflow-hidden min-h-[420px]">
+          <div id="goan-leaflet-map"></div>
+          <svg id="goan-svg-fallback" class="hidden w-full h-full min-h-[400px] rounded-3xl bg-[#eef7f8]" viewBox="0 0 600 400" role="img" aria-label="Coastal map of Goan Institute Mombasa">
+            <rect width="600" height="400" fill="#eef7f8" />
+            <path d="M0 320 Q180 280 340 330 T600 300 L600 400 L0 400 Z" fill="#00a8b5" fill-opacity="0.18" />
+            <circle cx="310" cy="195" r="10" fill="#d41367" />
+            <text x="310" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#0e2454">Goan Institute Mombasa</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-50 px-5 py-2.5 rounded-full bg-navy text-white text-sm font-medium shadow-xl border border-white/15">
+    Copied to clipboard
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-black/[0.06] mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="club-logo-slot w-10 h-10 rounded-full overflow-hidden ring-1 ring-navy/15 bg-white flex items-center justify-center shrink-0"></span>
+        <div>
+          <div class="text-sm font-bold text-ink">Rotaract Club of Bahari Mombasa</div>
+          <div class="text-xs text-muted">District 9216 · Chartered 1985 · 26 Active Members · Goan Institute Mombasa</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">
+        <button type="button" data-copy-email="baharimombasarotaract@gmail.com" class="copy-email-btn px-3 py-1.5 rounded-full bg-surface hover:bg-turquoise-50 text-ink transition-colors">
+          baharimombasarotaract@gmail.com
+        </button>
+        <button type="button" data-copy-email="racbaharimombasakenya@rotaractdistrict9216.org" class="copy-email-btn px-3 py-1.5 rounded-full bg-surface hover:bg-turquoise-50 text-ink transition-colors">
+          racbaharimombasakenya@rotaractdistrict9216.org
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project / Official Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-black/[0.08] space-y-4 max-h-[90vh] overflow-y-auto">
+      <div id="modal-project-photo" class="hidden rounded-2xl overflow-hidden aspect-[16/10] bg-gradient-to-br from-turquoise-50 to-cranberry-50 border border-black/[0.06]"></div>
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+          <div id="modal-leader-photo" class="hidden w-20 h-20 rounded-full overflow-hidden ring-2 ring-turquoise/30 bg-turquoise-50 flex items-center justify-center shrink-0"></div>
+          <div class="min-w-0">
+            <div id="modal-badge" class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-turquoise-50 text-turquoise-700"></div>
+            <h3 id="modal-title" class="text-2xl font-bold text-ink mt-2"></h3>
+          </div>
+        </div>
+        <button id="modal-close" type="button" aria-label="Close modal" class="w-9 h-9 rounded-full bg-surface hover:bg-black/[0.08] flex items-center justify-center text-ink shrink-0">✕</button>
+      </div>
+      <p id="modal-body" class="text-[15px] text-muted leading-relaxed"></p>
+      <div id="modal-meta" class="text-xs font-semibold text-navy pt-1"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <div id="modal-photo-controls" class="hidden flex items-center gap-2">
+          <label class="cursor-pointer px-3.5 py-2 rounded-full bg-turquoise-50 hover:bg-turquoise-100 text-turquoise-700 text-xs font-semibold transition-colors">
+            Upload Photo
+            <input id="modal-photo-input" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="modal-reset-photo-btn" type="button" class="px-3.5 py-2 rounded-full bg-surface hover:bg-black/[0.08] text-muted hover:text-ink text-xs font-semibold transition-colors">
+            Reset Photo
+          </button>
+        </div>
+        <a id="modal-action" href="mailto:baharimombasarotaract@gmail.com" class="ml-auto px-5 py-2.5 rounded-full bg-cranberry text-white text-sm font-semibold hover:bg-cranberry-600 transition-colors">Get in Touch</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 z-50 px-5 py-2.5 rounded-full bg-ink text-white text-xs font-semibold shadow-xl"></div>
+
+  <!-- Footer -->
+  <footer class="border-t border-black/[0.06] bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="club-logo-slot w-10 h-10 rounded-full overflow-hidden ring-1 ring-navy/15 bg-white flex items-center justify-center"></span>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold text-ink">Rotaract Club of Bahari Mombasa</div>
+          <div class="text-xs text-muted">District 9216 · Chartered 1985 · 26 Active Members</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs text-muted">
+        <a href="#home" data-route="home" class="nav-link hover:text-ink">Home</a>
+        <a href="#story" data-route="story" class="nav-link hover:text-ink">Our Story</a>
+        <a href="#focus" data-route="focus" class="nav-link hover:text-ink">Areas of Focus</a>
+        <a href="#impact" data-route="impact" class="nav-link hover:text-ink">Our Impact</a>
+        <a href="#board" data-route="board" class="nav-link hover:text-ink">Our Board</a>
+        <a href="#calendar" data-route="calendar" class="nav-link hover:text-ink">Calendar</a>
+        <a href="#find-us" data-route="find-us" class="nav-link hover:text-ink">Find Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ROUTES = ['home', 'story', 'focus', 'impact', 'board', 'calendar', 'find-us'];
+      const CLUB_EMAIL_PRIMARY = 'baharimombasarotaract@gmail.com';
+      const CLUB_EMAIL_DISTRICT = 'racbaharimombasakenya@rotaractdistrict9216.org';
+      const LEGACY_ROUTE_MAP = {
+        about: 'story',
+        projects: 'impact',
+        leadership: 'board',
+        contact: 'find-us',
+        visit: 'find-us'
+      };
+      const AREAS_OF_FOCUS = [
+        'Peacebuilding & Conflict Prevention',
+        'Disease Prevention & Treatment',
+        'Water, Sanitation & Hygiene',
+        'Maternal & Child Health',
+        'Basic Education & Literacy',
+        'Community Economic Development',
+        'Supporting the Environment'
+      ];
+      const SPECIAL_EVENTS = {
+        '2026-12-05': {
+          title: '1st Saturday Fellowship & Mangrove Prep',
+          time: '6:00 PM EAT · Goan Institute Mombasa',
+          note: 'Regular Goan Institute assembly + Nyali shoreline briefing.'
+        },
+        '2026-12-19': {
+          title: 'Coastal Holiday Fellowship & Gift Drive',
+          time: '6:00 PM EAT · Goan Institute Mombasa',
+          note: 'Celebrating the year with our 26 active members, parent club mentors, and community guests.'
+        },
+        '2027-01-16': {
+          title: 'Nyali Mangrove & Reef Restoration',
+          time: '7:30 AM EAT · Nyali Shoreline',
+          note: 'Morning coastal planting followed by fellowship debrief.'
+        }
+      };
+
+      const HERO_SHOWCASE_SLIDES = [
+        {
+          eyebrow: 'Mombasa Coastal Fellowship',
+          caption: '1st & 3rd Saturdays at the Goan Institute',
+          sub: '26 active members turning coastal warmth and friendship into lasting community action.',
+          src: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1600&q=80'
+        },
+        {
+          eyebrow: 'Supporting the Environment',
+          caption: 'Nyali Mangrove & Reef Restoration',
+          sub: 'Protecting Mombasa’s marine ecosystem through monthly shoreline cleanups and planting.',
+          src: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1600&q=80'
+        },
+        {
+          eyebrow: 'Health & Basic Education',
+          caption: 'Likoni Clinics & Coast Reading Corners',
+          sub: 'Standing beside neighbours with wellness screenings, mentorship, and learning kits.',
+          src: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1600&q=80'
+        }
+      ];
+
+      function initLogos() {
+        const sources = ['assets/logo.jpg', 'logo.jpg'];
+        const fallbackSvg = '<svg viewBox="0 0 48 48" class="w-full h-full" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0e2454"/><circle cx="24" cy="24" r="17" fill="#00a8b5"/><path d="M14 29c4-6 16-6 20 0" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="24" cy="18" r="3.5" fill="#d41367"/></svg>';
+
+        document.querySelectorAll('.club-logo-slot').forEach((slot) => {
+          slot.innerHTML = '';
+          const img = document.createElement('img');
+          img.alt = 'Rotaract Club of Bahari Mombasa official logo';
+          img.className = 'w-full h-full object-cover rounded-full select-none';
+          let idx = 0;
+          img.src = sources[idx];
+          img.onerror = function () {
+            idx += 1;
+            if (idx < sources.length) {
+              img.src = sources[idx];
+            } else {
+              slot.innerHTML = fallbackSvg;
+            }
+          };
+          slot.appendChild(img);
+        });
+
+        const fav = document.getElementById('dynamic-favicon');
+        if (fav) fav.href = sources[0];
+      }
+
+      const PROJECTS = [
+        {
+          id: 1,
+          title: 'Mombasa Youth Peace Dialogue',
+          area: 'Peacebuilding & Conflict Prevention',
+          status: 'active',
+          year: '2026',
+          summary: 'Inter-ward civic workshops uniting young leaders across Kisauni, Changamwe, and Mombasa Island.',
+          image: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 2,
+          title: 'Likoni Screening & Wellness Drive',
+          area: 'Disease Prevention & Treatment',
+          status: 'active',
+          year: '2026',
+          summary: 'Community blood pressure, glucose, and malaria awareness clinics with coastal health partners.',
+          image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 3,
+          title: 'Goan & Coastal Clean Water Point',
+          area: 'Water, Sanitation & Hygiene',
+          status: 'completed',
+          year: '2025',
+          summary: 'Handwashing stations and safe water filtration support for partner schools.',
+          image: 'https://images.unsplash.com/photo-1541844053589-346841d0bc3d?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 4,
+          title: 'Mothers of Bahari Care Packs',
+          area: 'Maternal & Child Health',
+          status: 'completed',
+          year: '2025',
+          summary: 'Essential newborn kits and nutrition guidance delivered to expectant mothers.',
+          image: 'https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 5,
+          title: 'Coast Reading Corner Initiative',
+          area: 'Basic Education & Literacy',
+          status: 'active',
+          year: '2026',
+          summary: 'Book drives, mentorship hours, and exam-prep kits for primary learners.',
+          image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 6,
+          title: 'Dhow Artisans Micro-Pitch',
+          area: 'Community Economic Development',
+          status: 'completed',
+          year: '2024',
+          summary: 'Financial literacy and branding clinics for coastal craftspeople and youth vendors.',
+          image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=80'
+        },
+        {
+          id: 7,
+          title: 'Nyali Mangrove & Reef Restoration',
+          area: 'Supporting the Environment',
+          status: 'active',
+          year: '2026',
+          summary: 'Monthly mangrove planting and shoreline cleanups protecting Mombasa’s marine ecosystem.',
+          image: 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1000&q=80'
+        }
+      ];
+
+      const OFFICIALS = [
+        { id: 'president', initials: 'PR', role: 'President', name: 'Club President', portrait: '', note: 'Chairs club assemblies, represents Bahari Mombasa in District 9216, and guides our 26 active members.' },
+        { id: 'vp', initials: 'VP', role: 'Vice President', name: 'Vice President', portrait: '', note: 'Supports executive continuity, oversees strategic planning, and steps in as chair when needed.' },
+        { id: 'secretary', initials: 'SC', role: 'Secretary', name: 'Club Secretary', portrait: '', note: 'Maintains meeting minutes, attendance records, official correspondence, and Rotary reporting.' },
+        { id: 'treasurer', initials: 'TR', role: 'Treasurer', name: 'Club Treasurer', portrait: '', note: 'Safeguards club dues, project budgets, transparent accounting, and financial stewardship.' },
+        { id: 'membership', initials: 'MD', role: 'Membership Director', name: 'Membership Director', portrait: '', note: 'Welcomes guests, guides onboarding, and nurtures retention across our 26 active members.' },
+        { id: 'club-service', initials: 'CS', role: 'Club Service Director', name: 'Club Service Director', portrait: '', note: 'Curates 1st & 3rd Saturday fellowship at the Goan Institute, traditions, and member care.' },
+        { id: 'saa', initials: 'SA', role: 'Sergeant-at-Arms (SAA)', name: 'Sergeant-at-Arms', portrait: '', note: 'Keeps meetings warm, punctual, and orderly with playful coastal fines and hospitality.' },
+        { id: 'pld', initials: 'PL', role: 'PLD Director', name: 'Professional Leadership Dev.', portrait: '', note: 'Runs career talks, public speaking labs, and mentorship sessions for young professionals.' },
+        { id: 'pr', initials: 'PR', role: 'PR Director', name: 'Public Relations Director', portrait: '', note: 'Shapes our digital story, media outreach, and faithful representation of the Bahari emblem.' },
+        { id: 'dei', initials: 'DE', role: 'DEI Director', name: 'Diversity, Equity & Inclusion', portrait: '', note: 'Ensures every voice in Mombasa feels heard, respected, and genuinely included.' },
+        { id: 'projects', initials: 'PJ', role: 'Projects Director', name: 'Projects Director', portrait: '', note: 'Coordinates active and completed service projects across all seven Rotary Areas of Focus.' }
+      ];
+
+      const PORTRAIT_STORAGE_KEY = 'bahari_board_portraits_v1';
+      let activeModalOfficialId = null;
+
+      function loadCustomPortraits() {
+        try {
+          const raw = localStorage.getItem(PORTRAIT_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveCustomPortrait(id, dataUrl) {
+        try {
+          const map = loadCustomPortraits();
+          map[id] = dataUrl;
+          localStorage.setItem(PORTRAIT_STORAGE_KEY, JSON.stringify(map));
+        } catch (err) {
+          showToast('Image too large for browser storage');
+        }
+      }
+
+      function removeCustomPortrait(id) {
+        try {
+          const map = loadCustomPortraits();
+          delete map[id];
+          localStorage.setItem(PORTRAIT_STORAGE_KEY, JSON.stringify(map));
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      function getOfficialPortraitSrc(off) {
+        const custom = loadCustomPortraits();
+        return custom[off.id] || off.portrait;
+      }
+
+      // 1. Slide-Up Hero Showcase (Home)
+      function initHeroShowcase() {
+        const wrap = document.getElementById('hero-showcase-slides');
+        const dotsWrap = document.getElementById('hero-showcase-dots');
+        const eyebrow = document.getElementById('hero-showcase-eyebrow');
+        const caption = document.getElementById('hero-showcase-caption');
+        const sub = document.getElementById('hero-showcase-sub');
+        if (!wrap || !dotsWrap || !caption) return;
+
+        wrap.innerHTML = '';
+        dotsWrap.innerHTML = '';
+
+        HERO_SHOWCASE_SLIDES.forEach((slide, idx) => {
+          const img = document.createElement('img');
+          img.src = slide.src;
+          img.alt = slide.caption;
+          img.loading = idx === 0 ? 'eager' : 'lazy';
+          img.className = 'showcase-slide absolute inset-0 w-full h-full object-cover' + (idx === 0 ? ' is-active' : '');
+          img.onerror = function () {
+            img.style.display = 'none';
+          };
+          wrap.appendChild(img);
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.ariaLabel = 'Go to slide ' + (idx + 1);
+          dot.className = 'h-2 rounded-full transition-all ' + (idx === 0 ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75');
+          dot.addEventListener('click', () => goToSlide(idx));
+          dotsWrap.appendChild(dot);
+        });
+
+        let current = 0;
+        let timer = null;
+
+        function goToSlide(nextIdx) {
+          current = (nextIdx + HERO_SHOWCASE_SLIDES.length) % HERO_SHOWCASE_SLIDES.length;
+          wrap.querySelectorAll('.showcase-slide').forEach((el, i) => el.classList.toggle('is-active', i === current));
+          dotsWrap.querySelectorAll('button').forEach((el, i) => {
+            el.className = 'h-2 rounded-full transition-all ' + (i === current ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/75');
+          });
+          const s = HERO_SHOWCASE_SLIDES[current];
+          if (eyebrow) eyebrow.textContent = s.eyebrow;
+          caption.textContent = s.caption;
+          if (sub) sub.textContent = s.sub;
+        }
+
+        function resetAuto() {
+          clearInterval(timer);
+          timer = setInterval(() => goToSlide(current + 1), 5200);
+        }
+
+        document.getElementById('showcase-prev')?.addEventListener('click', () => {
+          goToSlide(current - 1);
+          resetAuto();
+        });
+        document.getElementById('showcase-next')?.addEventListener('click', () => {
+          goToSlide(current + 1);
+          resetAuto();
+        });
+
+        resetAuto();
+      }
+
+      // 2. Toast & Clipboard
+      let toastTimer = null;
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      function copyEmail(email) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(
+            () => showToast('Copied ' + email),
+            () => fallbackCopy(email)
+          );
+        } else {
+          fallbackCopy(email);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Copied ' + text);
+        } catch (err) {
+          showToast(text);
+        }
+      }
+
+      // 3. Multi-Page Hash Router
+      let leafletMap = null;
+      let leafletReady = false;
+
+      function normalizeRoute(raw) {
+        const cleaned = String(raw || 'home').replace(/^#/, '').replace(/^page-/, '').trim().toLowerCase();
+        if (ROUTES.includes(cleaned)) return cleaned;
+        if (LEGACY_ROUTE_MAP[cleaned]) return LEGACY_ROUTE_MAP[cleaned];
+        return 'home';
+      }
+
+      function setRoute(route, pushHash) {
+        const targetRoute = normalizeRoute(route);
+
+        document.querySelectorAll('.page-section, .page-view').forEach((sec) => {
+          const isMatch = sec.id === 'page-' + targetRoute;
+          sec.classList.toggle('active', isMatch);
+          sec.classList.toggle('hidden', !isMatch);
+        });
+
+        document.querySelectorAll('.nav-pill, .mobile-pill').forEach((link) => {
+          link.classList.toggle('is-active', normalizeRoute(link.dataset.route) === targetRoute);
+        });
+
+        if (pushHash) {
+          const nextHash = '#' + targetRoute;
+          if (window.location.hash !== nextHash) {
+            try {
+              history.replaceState(null, '', nextHash);
+            } catch (err) {
+              window.location.hash = nextHash;
+            }
+          }
+        }
+
+        closeMobileMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (targetRoute === 'find-us') {
+          try {
+            initGoanMap();
+          } catch (err) {
+            // handled by map fallback
+          }
+        }
+      }
+
+      function closeMobileMenu() {
+        const drawer = document.getElementById('mobile-drawer');
+        const openIcon = document.getElementById('menu-icon-open');
+        const closeIcon = document.getElementById('menu-icon-close');
+        const btn = document.getElementById('mobile-menu-btn');
+        if (drawer) drawer.classList.add('hidden');
+        if (openIcon) openIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+
+      // 4. D3.js + TopoJSON Kenya Map on Home
+      function renderKenyaMap() {
+        const svg = document.getElementById('kenya-d3-map');
+        if (!svg || typeof d3 === 'undefined' || typeof topojson === 'undefined') return;
+
+        fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json')
+          .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Map fetch failed'))))
+          .then((world) => {
+            const countries = topojson.feature(world, world.objects.countries);
+            const kenya = countries.features.find((f) => String(f.id) === '404');
+            if (!kenya) return;
+
+            const projection = d3.geoMercator().fitSize([410, 410], kenya);
+            const path = d3.geoPath().projection(projection);
+            const g = d3.select(svg).append('g').attr('transform', 'translate(25,25)');
+
+            g.append('path')
+              .datum(kenya)
+              .attr('d', path)
+              .attr('fill', '#ffffff')
+              .attr('stroke', '#007c89')
+              .attr('stroke-width', 2.2);
+
+            // Equator line
+            const eqStart = projection([33.8, 0]);
+            const eqEnd = projection([42.2, 0]);
+            if (eqStart && eqEnd) {
+              g.append('line')
+                .attr('x1', eqStart[0]).attr('y1', eqStart[1])
+                .attr('x2', eqEnd[0]).attr('y2', eqEnd[1])
+                .attr('stroke', '#00a8b5')
+                .attr('stroke-dasharray', '4 4')
+                .attr('stroke-width', 1.2);
+            }
+
+            // Nairobi reference
+            const nbo = projection([36.8219, -1.2921]);
+            if (nbo) {
+              g.append('circle').attr('cx', nbo[0]).attr('cy', nbo[1]).attr('r', 4).attr('fill', '#0e2454');
+              g.append('text').attr('x', nbo[0] - 8).attr('y', nbo[1] - 6).attr('text-anchor', 'end').attr('font-size', '11').attr('font-weight', '600').attr('fill', '#0e2454').text('Nairobi');
+            }
+
+            // Mombasa pulsing pin
+            const mba = projection([39.6682, -4.0435]);
+            if (mba) {
+              g.append('circle').attr('class', 'pin-pulse-ring').attr('cx', mba[0]).attr('cy', mba[1]).attr('r', 12).attr('fill', '#d41367').attr('fill-opacity', 0.35);
+              g.append('circle').attr('cx', mba[0]).attr('cy', mba[1]).attr('r', 6.5).attr('fill', '#d41367').attr('stroke', '#ffffff').attr('stroke-width', 2);
+              g.append('text').attr('x', mba[0] + 12).attr('y', mba[1] + 4).attr('font-size', '12.5').attr('font-weight', '700').attr('fill', '#b80d4e').text('Mombasa');
+            }
+          })
+          .catch(() => {
+            // Silent offline fallback inside SVG
+            const d3Svg = d3.select(svg);
+            d3Svg.append('text').attr('x', 230).attr('y', 225).attr('text-anchor', 'middle').attr('font-size', '13').attr('fill', '#007c89').text('Mombasa, Kenya · 4.0435° S, 39.6682° E');
+          });
+      }
+
+      // 5. Areas of Focus & Impact Filtering
+      let selectedArea = 'All';
+      let selectedStatus = 'all';
+
+      function renderFocusPage() {
+        const grid = document.getElementById('focus-cards-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        AREAS_OF_FOCUS.forEach((area, idx) => {
+          const count = PROJECTS.filter((p) => p.area === area).length;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'apple-card rounded-[28px] p-7 text-left flex flex-col justify-between';
+          card.innerHTML = `
+            <div>
+              <div class="text-xs font-bold text-cranberry">0${idx + 1} · ROTARY PILLAR</div>
+              <h2 class="text-xl font-semibold text-ink mt-2">${area}</h2>
+            </div>
+            <div class="mt-6 flex items-center justify-between text-xs font-semibold text-turquoise-700">
+              <span>${count} ${count === 1 ? 'project' : 'projects'}</span>
+              <span>View in Impact →</span>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            selectedArea = area;
+            selectedStatus = 'all';
+            renderImpactFiltersAndList();
+            setRoute('impact', true);
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      function renderImpactFiltersAndList() {
+        const areaWrap = document.getElementById('area-filters');
+        const statusWrap = document.getElementById('status-filters');
+        const list = document.getElementById('projects-list');
+        const activeCount = document.getElementById('active-project-count');
+        const completedCount = document.getElementById('completed-project-count');
+
+        if (activeCount) activeCount.textContent = String(PROJECTS.filter((p) => p.status === 'active').length);
+        if (completedCount) completedCount.textContent = String(PROJECTS.filter((p) => p.status === 'completed').length);
+
+        if (areaWrap) {
+          areaWrap.innerHTML = '';
+          ['All', ...AREAS_OF_FOCUS].forEach((area) => {
+            const btn = document.createElement('button');
+            const active = selectedArea === area;
+            btn.type = 'button';
+            btn.className = 'shrink-0 px-4 py-2 rounded-full text-xs font-semibold transition-all ' +
+              (active ? 'bg-turquoise text-white shadow-sm' : 'bg-white text-muted border border-black/[0.08] hover:text-ink');
+            btn.textContent = area;
+            btn.addEventListener('click', () => {
+              selectedArea = area;
+              renderImpactFiltersAndList();
+            });
+            areaWrap.appendChild(btn);
+          });
+        }
+
+        if (statusWrap) {
+          statusWrap.innerHTML = '';
+          [
+            { key: 'all', label: 'All Projects' },
+            { key: 'active', label: 'Active / Running' },
+            { key: 'completed', label: 'Completed' }
+          ].forEach((st) => {
+            const btn = document.createElement('button');
+            const active = selectedStatus === st.key;
+            btn.type = 'button';
+            btn.className = 'px-4 py-1.5 rounded-full text-xs font-semibold transition-all ' +
+              (active ? 'bg-cranberry text-white shadow-sm' : 'bg-surface text-muted hover:text-ink');
+            btn.textContent = st.label;
+            btn.addEventListener('click', () => {
+              selectedStatus = st.key;
+              renderImpactFiltersAndList();
+            });
+            statusWrap.appendChild(btn);
+          });
+        }
+
+        if (!list) return;
+        const filtered = PROJECTS.filter((p) => {
+          const matchArea = selectedArea === 'All' || p.area === selectedArea;
+          const matchStatus = selectedStatus === 'all' || p.status === selectedStatus;
+          return matchArea && matchStatus;
+        });
+
+        list.innerHTML = '';
+        if (filtered.length === 0) {
+          list.innerHTML = '<div class="col-span-full apple-card rounded-3xl p-8 text-center text-muted">No projects match this filter.</div>';
+          return;
+        }
+
+        filtered.forEach((p) => {
+          const card = document.createElement('article');
+          card.className = 'apple-card rounded-[28px] overflow-hidden flex flex-col justify-between cursor-pointer';
+          const badgeClass = p.status === 'active'
+            ? 'bg-white/95 text-cranberry'
+            : 'bg-white/95 text-turquoise-700';
+          card.innerHTML = `
+            <div>
+              <div class="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-turquoise-100 via-turquoise-50 to-cranberry-50">
+                <img src="${p.image}" alt="${p.title} action photo" loading="lazy" class="project-photo-img w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-gradient-to-t from-ink/40 via-transparent to-transparent pointer-events-none"></div>
+                <span class="absolute top-3 left-3 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm ${badgeClass}">${p.status === 'active' ? 'Active' : 'Completed'}</span>
+                <span class="absolute top-3 right-3 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-navy/75 text-white backdrop-blur-sm">${p.year}</span>
+              </div>
+              <div class="p-6">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-turquoise-700">${p.area}</p>
+                <h3 class="text-lg font-bold text-ink mt-1">${p.title}</h3>
+                <p class="text-sm text-muted mt-2.5 leading-relaxed">${p.summary}</p>
+              </div>
+            </div>
+            <div class="px-6 pb-6 text-xs font-semibold text-cranberry">View details →</div>
+          `;
+          const cardImg = card.querySelector('.project-photo-img');
+          if (cardImg) {
+            cardImg.onerror = function () {
+              cardImg.style.display = 'none';
+            };
+          }
+          card.addEventListener('click', () => openModal({
+            badge: p.area + ' · ' + (p.status === 'active' ? 'Active' : 'Completed'),
+            title: p.title,
+            body: p.summary,
+            meta: 'Rotaract Club of Bahari Mombasa · ' + p.year,
+            projectImage: p.image,
+            mailto: 'mailto:' + CLUB_EMAIL_PRIMARY + '?subject=' + encodeURIComponent('Project Inquiry: ' + p.title)
+          }));
+          list.appendChild(card);
+        });
+      }
+
+      // 6. Board (11 Officials with Circular Portraits)
+      function renderBoard() {
+        const grid = document.getElementById('board-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        OFFICIALS.forEach((off, i) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'group apple-card rounded-[28px] p-6 text-left flex flex-col justify-between';
+          const portraitSrc = getOfficialPortraitSrc(off);
+          card.innerHTML = `
+            <div>
+              <div class="flex items-start justify-between mb-4">
+                <div class="w-20 h-20 rounded-full overflow-hidden ring-2 ring-turquoise/25 group-hover:ring-cranberry transition-all bg-gradient-to-br from-turquoise-50 to-cranberry-50 flex items-center justify-center shrink-0">
+                  <img src="${portraitSrc}" alt="${off.role} portrait" loading="lazy" class="w-full h-full object-cover" />
+                </div>
+                <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-surface text-navy">0${i + 1} · D9216</span>
+              </div>
+              <h2 class="text-base font-bold text-ink">${off.role}</h2>
+              <p class="text-xs text-muted mt-2 leading-relaxed">${off.note}</p>
+            </div>
+            <div class="mt-5 text-xs font-semibold text-turquoise-700 flex items-center justify-between">
+              <span>Read portfolio →</span>
+              <span class="text-cranberry/80">Edit photo</span>
+            </div>
+          `;
+          const portraitImg = card.querySelector('img');
+          if (portraitImg) {
+            portraitImg.onerror = function () {
+              const ring = portraitImg.parentElement;
+              if (ring) {
+                ring.innerHTML = `<span class="text-base font-bold text-navy">${off.initials}</span>`;
+              }
+            };
+          }
+          card.addEventListener('click', () => openModal({
+            badge: 'Club Official · Role 0' + (i + 1),
+            title: off.role,
+            body: off.note,
+            meta: 'Rotaract Club of Bahari Mombasa · 26 Active Members',
+            officialId: off.id,
+            portraitSrc: getOfficialPortraitSrc(off),
+            initials: off.initials,
+            mailto: 'mailto:' + CLUB_EMAIL_PRIMARY + '?subject=' + encodeURIComponent('Message for ' + off.role)
+          }));
+          grid.appendChild(card);
+        });
+      }
+
+      // 7. Calendar (1st & 3rd Saturdays)
+      let calYear = 2026;
+      let calMonth = 11; // December 2026
+      let selectedDateKey = '2026-12-05';
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function renderCalendar() {
+        const label = document.getElementById('cal-month-label');
+        const grid = document.getElementById('cal-days-grid');
+        if (!label || !grid) return;
+
+        const firstDay = new Date(calYear, calMonth, 1);
+        const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+        const startWeekday = firstDay.getDay();
+
+        label.textContent = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        grid.innerHTML = '';
+
+        for (let i = 0; i < startWeekday; i++) {
+          const blank = document.createElement('div');
+          blank.className = 'h-12 sm:h-14';
+          grid.appendChild(blank);
+        }
+
+        let satCount = 0;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateObj = new Date(calYear, calMonth, day);
+          const isSat = dateObj.getDay() === 6;
+          if (isSat) satCount++;
+          const isClubSat = isSat && (satCount === 1 || satCount === 3);
+          const key = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(day);
+          const special = SPECIAL_EVENTS[key];
+          const isSelected = key === selectedDateKey;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'h-12 sm:h-14 rounded-2xl flex flex-col items-center justify-center text-sm font-semibold transition-all border ' +
+            (isSelected ? 'bg-navy text-white border-navy shadow-sm' :
+              special ? 'bg-cranberry-50 text-cranberry border-cranberry/30 hover:bg-cranberry/10' :
+                isClubSat ? 'bg-turquoise-50 text-turquoise-700 border-turquoise/30 hover:bg-turquoise-100' :
+                  'bg-white text-ink border-transparent hover:bg-surface');
+          btn.innerHTML = `<span>${day}</span>` + (special || isClubSat ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${special ? 'bg-cranberry' : 'bg-turquoise'}"></span>` : '');
+          btn.addEventListener('click', () => {
+            selectedDateKey = key;
+            renderCalendar();
+          });
+          grid.appendChild(btn);
+        }
+
+        renderEventDetail();
+      }
+
+      function renderEventDetail() {
+        const panel = document.getElementById('cal-event-detail');
+        const rsvp = document.getElementById('cal-rsvp-link');
+        if (!panel) return;
+
+        const parts = selectedDateKey.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const isSat = d.getDay() === 6;
+        const satOrdinal = Math.ceil(d.getDate() / 7);
+        const isClubSat = isSat && (satOrdinal === 1 || satOrdinal === 3);
+        const special = SPECIAL_EVENTS[selectedDateKey];
+
+        const title = special ? special.title : isClubSat ? 'Regular Club Fellowship & Meeting' : 'Club Fellowship Day';
+        const time = special ? special.time : isClubSat ? '6:00 PM EAT · Goan Institute' : 'Next 1st & 3rd Saturday · 6:00 PM EAT';
+        const note = special ? special.note : isClubSat
+          ? 'Open to all 26 active members, visiting Rotaractors, and guests in Mombasa.'
+          : 'Select a highlighted turquoise (1st/3rd Saturday) or cranberry event date on the calendar.';
+
+        panel.innerHTML = `
+          <div class="text-xs font-semibold uppercase tracking-wider text-turquoise-700">${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}</div>
+          <h3 class="text-xl font-bold text-ink mt-2">${title}</h3>
+          <div class="text-xs font-semibold text-cranberry mt-1">${time}</div>
+          <p class="text-sm text-muted mt-4 leading-relaxed">${note}</p>
+        `;
+
+        if (rsvp) {
+          rsvp.href = 'mailto:' + CLUB_EMAIL_PRIMARY + '?subject=' + encodeURIComponent('RSVP: ' + title + ' (' + selectedDateKey + ')');
+        }
+      }
+
+      // 8. Leaflet Map on Find Us (with safe fallback)
+      function initGoanMap() {
+        const mapEl = document.getElementById('goan-leaflet-map');
+        const fallbackEl = document.getElementById('goan-svg-fallback');
+        if (!mapEl) return;
+
+        const coords = [-4.0647, 39.6712];
+        if (typeof L === 'undefined') {
+          mapEl.classList.add('hidden');
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          if (!leafletMap) {
+            leafletMap = L.map(mapEl, { scrollWheelZoom: false }).setView(coords, 16);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(leafletMap);
+
+            L.circleMarker(coords, {
+              radius: 10,
+              color: '#ffffff',
+              weight: 3,
+              fillColor: '#d41367',
+              fillOpacity: 1
+            }).addTo(leafletMap).bindPopup('<strong>Goan Institute Mombasa</strong><br/>1st &amp; 3rd Saturdays · 6:00 PM EAT').openPopup();
+            leafletReady = true;
+          }
+          setTimeout(() => {
+            if (leafletMap && leafletReady) leafletMap.invalidateSize();
+          }, 120);
+        } catch (err) {
+          mapEl.classList.add('hidden');
+          if (fallbackEl) fallbackEl.classList.remove('hidden');
+        }
+      }
+
+      // 9. Modal Helpers
+      function openModal(data) {
+        const modal = document.getElementById('detail-modal');
+        if (!modal) return;
+        document.getElementById('modal-badge').textContent = data.badge || '';
+        document.getElementById('modal-title').textContent = data.title || '';
+        document.getElementById('modal-body').textContent = data.body || '';
+        document.getElementById('modal-meta').textContent = data.meta || '';
+
+        const projectPhoto = document.getElementById('modal-project-photo');
+        const leaderPhoto = document.getElementById('modal-leader-photo');
+        const photoControls = document.getElementById('modal-photo-controls');
+        activeModalOfficialId = data.officialId || null;
+
+        if (projectPhoto) {
+          if (data.projectImage) {
+            projectPhoto.classList.remove('hidden');
+            projectPhoto.innerHTML = `<img src="${data.projectImage}" alt="${data.title}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+          } else {
+            projectPhoto.classList.add('hidden');
+            projectPhoto.innerHTML = '';
+          }
+        }
+
+        if (leaderPhoto) {
+          if (data.officialId) {
+            leaderPhoto.classList.remove('hidden');
+            leaderPhoto.innerHTML = `<img src="${data.portraitSrc}" alt="${data.title}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-lg font-bold text-navy\\'>${data.initials || 'RC'}</span>'" />`;
+          } else {
+            leaderPhoto.classList.add('hidden');
+            leaderPhoto.innerHTML = '';
+          }
+        }
+
+        if (photoControls) {
+          photoControls.classList.toggle('hidden', !data.officialId);
+        }
+
+        const action = document.getElementById('modal-action');
+        if (action && data.mailto) action.href = data.mailto;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('detail-modal');
+        if (!modal) return;
+        activeModalOfficialId = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      // Event Wiring
+      document.addEventListener('DOMContentLoaded', () => {
+        const safeRun = (fn) => {
+          try {
+            fn();
+          } catch (err) {
+            // keep remaining pages and widgets operational
+          }
+        };
+
+        safeRun(initLogos);
+        safeRun(initHeroShowcase);
+        safeRun(renderKenyaMap);
+        safeRun(renderFocusPage);
+        safeRun(renderImpactFiltersAndList);
+        safeRun(renderBoard);
+        safeRun(renderCalendar);
+
+        document.addEventListener('click', (e) => {
+          const copyBtn = e.target.closest('.copy-email-btn');
+          if (copyBtn) {
+            const email = copyBtn.getAttribute('data-copy-email') || CLUB_EMAIL_PRIMARY;
+            copyEmail(email);
+            return;
+          }
+
+          const routeEl = e.target.closest('[data-route], a[href^="#"]');
+          if (!routeEl) return;
+
+          const href = routeEl.getAttribute('href') || '';
+          const rawRoute = routeEl.dataset.route || href.replace(/^#/, '');
+          if (!rawRoute) return;
+
+          if (href.startsWith('#') || routeEl.dataset.route) {
+            e.preventDefault();
+            setRoute(rawRoute, true);
+          }
+        });
+
+        document.getElementById('modal-photo-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !activeModalOfficialId) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              saveCustomPortrait(activeModalOfficialId, reader.result);
+              renderBoard();
+              const leaderPhoto = document.getElementById('modal-leader-photo');
+              if (leaderPhoto) {
+                leaderPhoto.innerHTML = `<img src="${reader.result}" alt="Updated portrait" class="w-full h-full object-cover" />`;
+              }
+              showToast('Official photo saved locally');
+            }
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('modal-reset-photo-btn')?.addEventListener('click', () => {
+          if (!activeModalOfficialId) return;
+          removeCustomPortrait(activeModalOfficialId);
+          renderBoard();
+          const off = OFFICIALS.find((o) => o.id === activeModalOfficialId);
+          const leaderPhoto = document.getElementById('modal-leader-photo');
+          if (off && leaderPhoto) {
+            leaderPhoto.innerHTML = `<img src="${off.portrait}" alt="${off.role}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-lg font-bold text-navy\\'>${off.initials}</span>'" />`;
+          }
+          showToast('Reset to default portrait');
+        });
+
+        document.getElementById('reset-board-photos-btn')?.addEventListener('click', resetCustomPortraits);
+
+        document.getElementById('modal-photo-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !activeModalOfficialId) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === 'string') {
+              saveCustomPortrait(activeModalOfficialId, reader.result);
+              renderBoard();
+              const media = document.getElementById('modal-media');
+              if (media) {
+                media.innerHTML = `<img src="${reader.result}" alt="Updated portrait" class="w-full h-full object-cover" />`;
+              }
+              showToast('Portrait updated for this browser');
+            }
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        document.querySelectorAll('a[data-route]').forEach((link) => {
+          link.addEventListener('click', (e) => {
+            const route = link.getAttribute('data-route');
+            if (route) {
+              e.preventDefault();
+              setRoute(route, true);
+            }
+          });
+        });
+
+        window.addEventListener('hashchange', () => {
+          setRoute(window.location.hash, false);
+        });
+
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        if (mobileBtn) {
+          mobileBtn.addEventListener('click', () => {
+            const drawer = document.getElementById('mobile-drawer');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
+            const isHidden = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !isHidden);
+            openIcon.classList.toggle('hidden', isHidden);
+            closeIcon.classList.toggle('hidden', !isHidden);
+            mobileBtn.setAttribute('aria-expanded', String(isHidden));
+          });
+        }
+
+        document.querySelectorAll('.copy-email-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const email = btn.getAttribute('data-copy-email');
+            if (email) copyEmail(email);
+          });
+        });
+
+        document.getElementById('cal-prev')?.addEventListener('click', () => {
+          calMonth--;
+          if (calMonth < 0) { calMonth = 11; calYear--; }
+          renderCalendar();
+        });
+
+        document.getElementById('cal-next')?.addEventListener('click', () => {
+          calMonth++;
+          if (calMonth > 11) { calMonth = 0; calYear++; }
+          renderCalendar();
+        });
+
+        document.getElementById('cal-today')?.addEventListener('click', () => {
+          const now = new Date();
+          calYear = now.getFullYear();
+          calMonth = now.getMonth();
+          selectedDateKey = calYear + '-' + pad2(calMonth + 1) + '-' + pad2(now.getDate());
+          renderCalendar();
+        });
+
+        document.getElementById('recenter-map-btn')?.addEventListener('click', () => {
+          if (leafletMap) {
+            leafletMap.setView([-4.0647, 39.6712], 16, { animate: true });
+            showToast('Centered on Goan Institute Mombasa');
+          } else {
+            initGoanMap();
+            showToast('Goan Institute Mombasa · 1st & 3rd Saturdays');
+          }
+        });
+
+        document.getElementById('modal-close')?.addEventListener('click', closeModal);
+        document.getElementById('detail-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'detail-modal') closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeModal();
+            closeMobileMenu();
+          }
+        });
+
+        setRoute(window.location.hash || 'home', false);
+      });
+    })();
+  </script>
+<!-- Bahari Apple upgrade: paste this whole file just above </body> -->
+<style>
+  h1, h2 { letter-spacing: -0.035em; text-wrap: balance; }
+  #page-home h1 { font-size: clamp(2.7rem, 6vw, 4.6rem); line-height: 1.03; }
+  #page-home h1 span { background-size: 220% 100%; animation: axFlow 7s ease-in-out infinite alternate; }
+  @keyframes axFlow { to { background-position: 100% 0; } }
+
+  #page-home .slide-up-reveal { animation: none !important; opacity: 1; transform: none; }
+  .ax-wait { opacity: 0; }
+
+  header.glass-nav { transition: background .3s, box-shadow .3s; }
+  header.glass-nav > div:first-child { transition: height .35s cubic-bezier(.2,.8,.2,1); }
+  header.ax-small { background: rgba(251,251,253,.68); box-shadow: 0 8px 30px rgba(0,0,0,.07); }
+  header.ax-small > div:first-child { height: 3.25rem; }
+  #ax-progress { position: fixed; top: 0; left: 0; height: 2px; width: 100%; z-index: 60; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg,#0e2454,#d41367,#00a8b5); }
+
+  header nav { position: relative; }
+  header nav .nav-pill { position: relative; z-index: 1; }
+  header nav .nav-pill.is-active { background: transparent; box-shadow: none; }
+  #ax-pill { position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 99px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); transition: transform .5s cubic-bezier(.3,1.3,.5,1), width .5s cubic-bezier(.3,1.3,.5,1); }
+
+  .apple-card { border-color: transparent; position: relative; }
+  .apple-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(340px circle at var(--x,50%) var(--y,50%), rgba(0,168,181,.11), transparent 65%); }
+  .apple-card:hover::after { opacity: 1; }
+
+  a.rounded-full, button.rounded-full { transition: transform .2s, background-color .2s, box-shadow .3s, width .3s; }
+  a.rounded-full:active, button.rounded-full:active { transform: scale(.95); }
+  :focus-visible { outline: 3px solid #00a8b5; outline-offset: 3px; }
+
+  .showcase-slide.is-active { animation: axZoom 8s ease-out forwards; }
+  @keyframes axZoom { to { scale: 1.09; } }
+
+  #detail-modal.flex { animation: axFade .25s both; backdrop-filter: blur(18px) saturate(160%); }
+  #detail-modal.flex > div { animation: axSpring .55s cubic-bezier(.2,1.25,.35,1) both; }
+  @keyframes axFade { from { opacity: 0; } }
+  @keyframes axSpring { from { opacity: 0; transform: translateY(50px) scale(.92); } }
+  #mobile-drawer:not(.hidden) a { animation: axSpring .45s both; }
+  #mobile-drawer a:nth-child(2) { animation-delay: .04s; }
+  #mobile-drawer a:nth-child(3) { animation-delay: .08s; }
+  #mobile-drawer a:nth-child(4) { animation-delay: .12s; }
+  #mobile-drawer a:nth-child(n+5) { animation-delay: .16s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+
+<script>
+(function () {
+  // Fixes a crash: the page calls this function but never defines it
+  window.resetCustomPortraits = function () {
+    try { localStorage.removeItem('bahari_board_portraits_v1'); } catch (e) {}
+    location.reload();
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    // Merge the duplicate footers and remove the duplicate toast
+    var feet = document.querySelectorAll('body > footer');
+    if (feet.length > 1) {
+      var links = feet[1].querySelector('a[data-route]').parentElement;
+      links.className += ' justify-center px-4 pb-8';
+      feet[0].appendChild(links);
+      feet[1].remove();
+    }
+    var toasts = document.querySelectorAll('[id="toast"]');
+    if (toasts.length > 1) toasts[1].remove();
+    document.querySelectorAll('#page-home a > span:first-child').forEach(function (s) {
+      if (/^Page \d/.test(s.textContent)) s.remove();
+    });
+
+    // Sliding highlight in the desktop menu
+    var nav = document.querySelector('header nav');
+    var pill = document.createElement('span');
+    pill.id = 'ax-pill';
+    nav.prepend(pill);
+    function movePill() {
+      var a = nav.querySelector('.is-active');
+      if (!a) return;
+      pill.style.width = a.offsetWidth + 'px';
+      pill.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    }
+    new MutationObserver(movePill).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    addEventListener('resize', movePill);
+    setTimeout(movePill, 60);
+    if (document.fonts) document.fonts.ready.then(movePill);
+
+    // Header shrink, progress line, and the hero photo growing as you scroll
+    var header = document.querySelector('header');
+    var bar = document.createElement('div');
+    bar.id = 'ax-progress';
+    document.body.appendChild(bar);
+    var slides = document.getElementById('hero-showcase-slides');
+    var stage = slides && slides.parentElement;
+    function onScroll() {
+      var max = document.documentElement.scrollHeight - innerHeight;
+      header.classList.toggle('ax-small', scrollY > 30);
+      bar.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0) + ')';
+      if (stage && !calm) {
+        var t = Math.min(1, Math.max(0, (innerHeight - stage.getBoundingClientRect().top) / (innerHeight * 0.8)));
+        stage.style.transform = 'scale(' + (0.9 + 0.1 * t) + ')';
+      }
+    }
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    if (calm || !('IntersectionObserver' in window)) return;
+
+    // Reveal on scroll, with numbers that count up
+    function countUp(el) {
+      var end = Number(el.textContent);
+      if (!end) return;
+      var from = end > 1900 ? end - 40 : 0, start = performance.now();
+      (function tick(now) {
+        var p = Math.max(0, Math.min(1, (now - start) / 1400));
+        el.textContent = Math.round(from + (end - from) * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(tick);
+      })(start);
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.filter(function (e) { return e.isIntersecting; }).forEach(function (e, i) {
+        var el = e.target;
+        io.unobserve(el);
+        el.classList.remove('ax-wait');
+        el.animate(
+          [{ opacity: 0, translate: '0 44px', filter: 'blur(8px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0)' }],
+          { duration: 850, delay: i * 80, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' }
+        );
+        var num = el.querySelector('.text-3xl');
+        if (num) countUp(num);
+      });
+    }, { threshold: 0.08 });
+    function watch() {
+      document.querySelectorAll('.apple-card, .slide-up-reveal, #page-home .lg\\:col-span-6').forEach(function (el) {
+        if (el.dataset.ax) return;
+        el.dataset.ax = '1';
+        el.classList.add('ax-wait');
+        io.observe(el);
+      });
+    }
+    watch();
+    ['projects-list', 'board-grid', 'focus-cards-grid'].forEach(function (id) {
+      var grid = document.getElementById(id);
+      if (grid) new MutationObserver(watch).observe(grid, { childList: true });
+    });
+
+    // Cards tilt and glow under the mouse
+    if (!fine) return;
+    var last = null;
+    function rest() { if (last) last.style.transform = ''; last = null; }
+    document.addEventListener('pointermove', function (e) {
+      var card = e.target.closest && e.target.closest('.apple-card');
+      if (card !== last) rest();
+      if (!card || card.offsetWidth > 520) return;
+      var r = card.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--x', x * 100 + '%');
+      card.style.setProperty('--y', y * 100 + '%');
+      card.style.transform = 'perspective(900px) rotateX(' + (0.5 - y) * 5 + 'deg) rotateY(' + (x - 0.5) * 5 + 'deg) translateY(-4px)';
+      last = card;
+    });
+    document.documentElement.addEventListener('pointerleave', rest);
+  });
+})();
+</script>
+</body>
+</html>
